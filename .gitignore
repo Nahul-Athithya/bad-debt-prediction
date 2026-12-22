@@ -17,6 +17,7 @@ data/
 artifacts/
 logs/
 catboost_info/
+notebooks/results/
 
 # Notebook-generated state
 .ipynb_checkpoints/
