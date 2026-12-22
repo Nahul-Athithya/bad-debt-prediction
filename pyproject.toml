@@ -9,6 +9,7 @@ requires-python = ">=3.9"
 
 [project.optional-dependencies]
 data-versioning = ["dvc>=3,<4"]
+feature-selection = ["shap>=0.46"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

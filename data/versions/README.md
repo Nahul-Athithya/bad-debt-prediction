@@ -19,5 +19,14 @@ git add data/versions/feature_sets.yaml
 git commit -m "Refresh full feature dataset version"
 ```
 
-The target column is `OUTCOME`. Feature selection must use only training data;
-the fixed evaluation split is recorded in `feature_sets.yaml`.
+The target column is `OUTCOME`. Feature selection uses training data only; the
+fixed evaluation split is recorded in `feature_sets.yaml`. Run the fair feature
+study with:
+
+```powershell
+.\venv\Scripts\python.exe main.py --feature-study
+.\venv\Scripts\python.exe -m dvc add data/versions/v2/top_30_shap.csv data/versions/v3/top_20_selected_model.csv
+git add data/versions
+git add main.py pyproject.toml requirements.txt src
+git commit -m "Add SHAP and selected-model feature sets"
+```

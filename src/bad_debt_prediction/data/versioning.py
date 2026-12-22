@@ -8,6 +8,8 @@ def write_full_dataset_version(
     data: pd.DataFrame,
     output_path: Path,
     target_column: str = "OUTCOME",
+    version: str = "v1",
+    description: str | None = None,
 ) -> dict:
     """Write the full-feature V1 snapshot and a non-sensitive schema manifest."""
     if target_column not in data.columns:
@@ -19,8 +21,8 @@ def write_full_dataset_version(
     data.to_csv(output_path, index=False)
     feature_columns = [column for column in data.columns if column != target_column]
     manifest = {
-        "version": "v1",
-        "description": "Full approved feature set after configured notebook cleaning.",
+        "version": version,
+        "description": description or "Full approved feature set after configured notebook cleaning.",
         "file": output_path.name,
         "format": "csv",
         "rows": int(len(data)),
