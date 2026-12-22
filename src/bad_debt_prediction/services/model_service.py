@@ -14,6 +14,7 @@ from bad_debt_prediction.models.train import build_models, train_models
 from bad_debt_prediction.preprocessing.feature_type_detector import FeatureTypeDetector
 from bad_debt_prediction.preprocessing.missing_handler import MissingValueHandler
 from bad_debt_prediction.preprocessing.preprocess import build_preprocessor
+from bad_debt_prediction.data.versioning import write_full_dataset_version
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -79,6 +80,11 @@ def run_pipeline(config: dict | None = None) -> dict:
     if merged[data_cfg["target"]].isna().any():
         raise ValueError("Target contains missing values after notebook cleaning rules.")
     merged.to_pickle(output_dir / "cleaned_data.pkl")
+    write_full_dataset_version(
+        merged,
+        PROJECT_ROOT / "data" / "versions" / "v1" / "full.csv",
+        target_column=data_cfg["target"],
+    )
 
     target = data_cfg["target"]
     types = FeatureTypeDetector.detect_feature_types(merged, target)

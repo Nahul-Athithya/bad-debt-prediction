@@ -225,3 +225,4 @@ lightgbm>=4.0
 
 catboost>=1.2
 
+dvc>=3,<4

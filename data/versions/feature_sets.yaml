@@ -1,0 +1,32 @@
+dataset_family: bad_debt_prediction
+target_column: OUTCOME
+split_contract:
+  test_size: 0.2
+  random_state: 123
+  stratified: true
+  note: Keep this split contract fixed when comparing feature-set versions.
+versions:
+  v1:
+    status: materialized
+    path: data/versions/v1/full.csv
+    schema: data/versions/v1/schema.json
+    features: all approved columns except OUTCOME
+    selection_method: none
+  v2:
+    status: pending_feature_selection
+    path: data/versions/v2/top_30_shap.csv
+    features: 30
+    selection_method: XGBoost SHAP mean absolute attribution, computed from training data only
+    model: XGBoost
+    finalize_at: step_3
+  v3:
+    status: pending_model_selection
+    path: data/versions/v3/top_20_selected_model.csv
+    features: 20
+    selection_method: top 20 importance-ranked features from the model selected on validation data
+    model: selected_after_validation_comparison
+    finalize_at: step_3
+storage:
+  tool: DVC
+  metadata: Git-tracked DVC pointer files and feature-set manifest
+  data_cache: local DVC cache until a shared remote is configured

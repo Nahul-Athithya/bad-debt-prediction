@@ -13,7 +13,7 @@ __pycache__/
 .idea/
 
 # Customer data, model outputs, and runtime logs
-data/
+data/raw/
 artifacts/
 logs/
 catboost_info/

@@ -7,5 +7,8 @@ name = "bad_debt_prediction"
 version = "0.1.0"
 requires-python = ">=3.9"
 
+[project.optional-dependencies]
+data-versioning = ["dvc>=3,<4"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
