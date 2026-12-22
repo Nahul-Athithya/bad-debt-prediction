@@ -1,0 +1,53 @@
+data:
+  raw_dir: data/raw
+  sheets:
+    Data: DataV2
+    Additional_Info: 0
+  merge_key: Customer
+  target: OUTCOME
+  merge_how: left
+  # The notebook resolves duplicate Customer rows by keeping the first merged row.
+  duplicate_key: Customer
+  rejected_target_value: Rejected - Policy Decline
+
+cleaning:
+  drop_columns:
+    - AGENCY_AMT
+    - MTH_TILL_AGENCY
+    - CD_STS_VCR184
+    - NO_STATUS_VCR183
+    - Customer
+    - CREDIT_CARD_AMT_CR21
+  fill_values:
+    EMPLOYED_TYPE: Unknown
+    EMPLOYED_STATUS: Unknown
+    EMPLOYED_NO_MTHS: 0
+    SCORECARD_CR21: MISSING
+    NO_SCORE_CR21: 0
+    RISK_RELATIVE_ODDS_CR21: 0
+    RISK_RELATIVE_CR21: 0
+    CD_STS_RESIDENTIAL_y: MISSING
+    NO_ADDRESS_AT_MONTHS: 0
+    SCORE_CR22: 0
+    SCORE_BAND_CR22: NIL
+    SCORE_INDICATOR_CR22: NIL
+    DOC_TYPE: Missing
+    VISA_TYPE: Missing
+  drop_rows_all_missing_columns:
+    - SCORE_CR22
+    - SCORE_INDICATOR_CR22
+    - SCORE_BAND_CR22
+    - DOC_TYPE
+    - VISA_TYPE
+    - CD_STS_RESIDENTIAL_y
+  # Reproduce notebook selection of numeric features from positions 4 through 62.
+  drop_rows_all_missing_numeric_positions: [4, 63]
+
+training:
+  test_size: 0.2
+  random_state: 123
+  stratify: true
+  positive_label: Bad
+
+outputs:
+  directory: artifacts
