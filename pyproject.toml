@@ -1,15 +1,34 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bad_debt_prediction"
-version = "0.1.0"
-requires-python = ">=3.9"
+name = "bad-debt-prediction"
+version = "0.2.0"
+description = "Reproducible bad-debt classification and feature-set evaluation pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scikit-learn>=1.3",
+    "PyYAML>=6.0",
+    "openpyxl>=3.1",
+]
 
 [project.optional-dependencies]
+boosting = ["xgboost>=2.0", "lightgbm>=4.0", "catboost>=1.2"]
+feature-selection = ["shap>=0.46", "xgboost>=2.0"]
 data-versioning = ["dvc>=3,<4"]
-feature-selection = ["shap>=0.46"]
+test = ["pytest>=8.0"]
+dev = ["build>=1.2", "pytest>=8.0"]
+
+[project.scripts]
+bad-debt-pipeline = "bad_debt_prediction.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

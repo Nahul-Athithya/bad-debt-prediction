@@ -17,11 +17,19 @@ from bad_debt_prediction.preprocessing.preprocess import build_preprocessor
 from bad_debt_prediction.data.versioning import write_full_dataset_version
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+def get_project_root() -> Path:
+    """Resolve the working project checkout when installed as a package."""
+    working_directory = Path.cwd()
+    if (working_directory / "config" / "config.yaml").is_file():
+        return working_directory
+    return Path(__file__).resolve().parents[3]
+
+
+PROJECT_ROOT = get_project_root()
 
 
 def load_config(path: Path | None = None) -> dict:
-    config_path = path or PROJECT_ROOT / "config" / "config.yaml"
+    config_path = path or get_project_root() / "config" / "config.yaml"
     with config_path.open(encoding="utf-8") as stream:
         return yaml.safe_load(stream)
 
@@ -30,10 +38,11 @@ def run_pipeline(config: dict | None = None) -> dict:
     """Run ingestion, integration, quality checks, cleaning, training and evaluation."""
     config = config or load_config()
     data_cfg, clean_cfg = config["data"], config["cleaning"]
-    output_dir = PROJECT_ROOT / config["outputs"]["directory"]
+    project_root = get_project_root()
+    output_dir = project_root / config["outputs"]["directory"]
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    raw_dir = PROJECT_ROOT / data_cfg["raw_dir"]
+    raw_dir = project_root / data_cfg["raw_dir"]
     datasets = load_all_data(raw_dir, data_cfg.get("sheets", {}))
     left_name = Path(data_cfg.get("primary_file", "Data")).stem
     right_name = Path(data_cfg.get("additional_file", "Additional_Info")).stem
@@ -82,7 +91,7 @@ def run_pipeline(config: dict | None = None) -> dict:
     merged.to_pickle(output_dir / "cleaned_data.pkl")
     write_full_dataset_version(
         merged,
-        PROJECT_ROOT / "data" / "versions" / "v1" / "full.csv",
+        project_root / "data" / "versions" / "v1" / "full.csv",
         target_column=data_cfg["target"],
     )
 
