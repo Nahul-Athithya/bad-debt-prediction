@@ -51,3 +51,9 @@ training:
 
 outputs:
   directory: artifacts
+
+tracking:
+  enabled: true
+  experiment_name: bad-debt-prediction
+  database: mlflow.db
+  artifact_store: mlartifacts

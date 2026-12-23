@@ -18,6 +18,10 @@ dist/
 # Customer data, model outputs, and runtime logs
 data/raw/
 artifacts/
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
 logs/
 catboost_info/
 notebooks/results/

@@ -1,1 +1,1 @@
--e .[boosting,feature-selection]
+-e .[boosting,feature-selection,tracking]

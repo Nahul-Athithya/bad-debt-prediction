@@ -4,6 +4,7 @@ import pandas as pd
 import yaml
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
+from sklearn.pipeline import Pipeline
 
 from bad_debt_prediction.data.data_loader import load_all_data
 from bad_debt_prediction.data.data_merger import merge_dataset
@@ -15,6 +16,7 @@ from bad_debt_prediction.preprocessing.feature_type_detector import FeatureTypeD
 from bad_debt_prediction.preprocessing.missing_handler import MissingValueHandler
 from bad_debt_prediction.preprocessing.preprocess import build_preprocessor
 from bad_debt_prediction.data.versioning import write_full_dataset_version
+from bad_debt_prediction.utils.tracking import configure_mlflow, file_sha256, log_model_run
 
 
 def get_project_root() -> Path:
@@ -41,6 +43,7 @@ def run_pipeline(config: dict | None = None) -> dict:
     project_root = get_project_root()
     output_dir = project_root / config["outputs"]["directory"]
     output_dir.mkdir(parents=True, exist_ok=True)
+    mlflow = configure_mlflow(project_root, config.get("tracking", {}))
 
     raw_dir = project_root / data_cfg["raw_dir"]
     datasets = load_all_data(raw_dir, data_cfg.get("sheets", {}))
@@ -94,6 +97,8 @@ def run_pipeline(config: dict | None = None) -> dict:
         project_root / "data" / "versions" / "v1" / "full.csv",
         target_column=data_cfg["target"],
     )
+    v1_path = project_root / "data" / "versions" / "v1" / "full.csv"
+    dataset_sha256 = file_sha256(v1_path)
 
     target = data_cfg["target"]
     types = FeatureTypeDetector.detect_feature_types(merged, target)
@@ -117,5 +122,40 @@ def run_pipeline(config: dict | None = None) -> dict:
                               X_test_transformed, y_test, positive_label=positive_encoded)
     results.to_csv(output_dir / "model_comparison.csv", index=False)
     results.to_excel(output_dir / "model_comparison.xlsx", index=False)
+    if mlflow is not None:
+        tracking_artifacts = [
+            output_dir / "model_comparison.csv",
+            project_root / "data" / "versions" / "v1" / "schema.json",
+        ]
+        for model_name, model in models.items():
+            model_rows = results.loc[results["Model"] == model_name]
+            metrics = {}
+            for row in model_rows.to_dict(orient="records"):
+                prefix = "train_" if row["Result_For"] == "Training" else "test_"
+                metrics.update({f"{prefix}{key}": value for key, value in row.items()
+                                if key not in {"Model", "Result_For"}})
+            wrapped_model = Pipeline([
+                ("preprocessor", preprocessor),
+                ("classifier", model),
+            ])
+            model_params = model.get_params(deep=False)
+            model_params.update({
+                "test_size": train_cfg["test_size"],
+                "random_state": train_cfg["random_state"],
+                "feature_count": X.shape[1],
+                "positive_label": positive_label,
+                "dataset_sha256": dataset_sha256,
+            })
+            log_model_run(
+                mlflow=mlflow,
+                run_name=f"baseline-v1-{model_name}",
+                model=wrapped_model,
+                params=model_params,
+                metrics=metrics,
+                tags={"pipeline_stage": "baseline", "dataset_version": "v1",
+                      "feature_set": "full", "model_name": model_name,
+                      "dataset_sha256": dataset_sha256},
+                artifacts=tracking_artifacts,
+            )
     return {"merged_data": merged, "feature_types": types, "label_classes": encoder.classes_,
             "models": models, "results": results, "output_dir": output_dir}

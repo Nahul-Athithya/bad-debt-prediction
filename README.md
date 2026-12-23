@@ -52,3 +52,22 @@ Git tracks code, schemas, feature-set definitions, DVC pointers, and aggregate
 results. DVC tracks the dataset snapshots. The current DVC cache is local; set a
 shared DVC remote before cloning the data versions to another machine. See
 [`data/versions/README.md`](data/versions/README.md) for refresh steps.
+
+## MLflow tracking
+
+Run metadata is logged to the local SQLite database `mlflow.db`; model and
+artifact files are stored under `mlartifacts/`. The baseline
+pipeline creates one run per candidate model. The feature study creates one run
+per model and feature set, plus a study summary. All candidate runs record the
+feature-set version, parameters, and train/test metrics; the validation-selected
+candidate also logs its fitted preprocessing/model artifact for each feature
+set. Runs include non-row-level metadata files. The model artifacts use
+cloudpickle for the third-party estimator pipeline, so load artifacts only from
+a trusted MLflow store. The tracking URI and experiment name can be changed in
+`config/config.yaml`.
+
+Open the local experiment UI from the repository root with:
+
+```powershell
+mlflow server --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
+```

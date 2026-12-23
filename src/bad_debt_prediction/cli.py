@@ -21,6 +21,7 @@ def main(argv=None):
             test_size=config["training"]["test_size"],
             random_state=config["training"]["random_state"],
             positive_label=config["training"]["positive_label"],
+            tracking_config=config.get("tracking", {}),
         )
         print("\nValidation-selected V3 model:", result["selected_model"])
         print("\nFeature-set test comparison:")
