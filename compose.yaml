@@ -1,0 +1,11 @@
+services:
+  bad-debt-web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      BAD_DEBT_MODEL_PATH: /models/catboost_v3.joblib
+      BAD_DEBT_FEATURE_VERSION: v3
+    volumes:
+      - ./artifacts/deployment:/models:ro
+    restart: unless-stopped

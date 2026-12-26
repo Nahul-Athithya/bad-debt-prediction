@@ -10,7 +10,33 @@ def main(argv=None):
         "--feature-study", action="store_true",
         help="Select V2/V3 features and compare all three feature sets",
     )
+    parser.add_argument(
+        "--zenml-feature-study", action="store_true",
+        help="Run the feature study as a locally orchestrated ZenML pipeline",
+    )
     args = parser.parse_args(argv)
+    if args.feature_study and args.zenml_feature_study:
+        parser.error("Choose either --feature-study or --zenml-feature-study.")
+    if args.zenml_feature_study:
+        try:
+            from bad_debt_prediction.orchestration.zenml_pipeline import feature_study_pipeline
+        except ImportError as exc:
+            raise SystemExit(
+                "ZenML is not installed. Install it with: "
+                "pip install -e '.[orchestration]'"
+            ) from exc
+        config = load_config()
+        root = get_project_root()
+        feature_study_pipeline(
+            version_dir=str(root / "data" / "versions"),
+            output_dir=str(root / config["outputs"]["directory"]),
+            test_size=float(config["training"]["test_size"]),
+            random_state=int(config["training"]["random_state"]),
+            positive_label=str(config["training"]["positive_label"]),
+            tracking_config=config.get("tracking", {}),
+        )
+        print("ZenML feature-study pipeline completed. Inspect the run with `zenml login --local`.")
+        return None
     if args.feature_study:
         config = load_config()
         root = get_project_root()

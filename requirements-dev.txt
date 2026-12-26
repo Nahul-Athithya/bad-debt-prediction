@@ -1,1 +1,1 @@
--e .[boosting,feature-selection,data-versioning,tracking,dev]
+-e .[boosting,feature-selection,data-versioning,tracking,orchestration,test,dev]

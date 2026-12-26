@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bad Debt Risk Demo</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, Segoe UI, sans-serif; color: #172b3a; background: #f3f6f8; }
+    body { margin: 0; }
+    header { background: #12324a; color: white; padding: 26px max(22px, calc((100vw - 980px)/2)); }
+    header h1 { margin: 0 0 7px; font-size: 1.65rem; }
+    header p { margin: 0; color: #d7e3eb; }
+    main { max-width: 980px; margin: 28px auto; padding: 0 20px 40px; }
+    .notice { background: #fff6dd; border: 1px solid #e9cf82; border-radius: 8px; padding: 13px 16px; line-height: 1.45; }
+    .panel { background: white; border: 1px solid #dce4e9; border-radius: 10px; padding: 22px; margin-top: 18px; box-shadow: 0 4px 16px #18344a0b; }
+    .meta { color: #526676; margin: 0 0 18px; }
+    #fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px 16px; }
+    label { display: grid; gap: 6px; font-size: .91rem; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; border: 1px solid #bdcbd4; border-radius: 6px; padding: 10px; font: inherit; background: #fff; }
+    button { margin-top: 20px; border: 0; border-radius: 6px; background: #176b83; color: #fff; font: inherit; font-weight: 650; padding: 11px 18px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #result { min-height: 24px; margin-top: 18px; font-weight: 650; }
+    #result.error { color: #a53333; }
+    #result.success { color: #176347; }
+    footer { color: #607583; font-size: .83rem; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bad Debt Risk Demonstration</h1>
+    <p>Enter one record to view the model output and estimated Bad probability.</p>
+  </header>
+  <main>
+    <div class="notice"><strong>Prototype only.</strong> This output is not a lending decision or financial advice. Do not enter real customer information on a public instance.</div>
+    <section class="panel">
+      <p class="meta" id="meta">Loading approved model input schema…</p>
+      <form id="prediction-form"><div id="fields"></div><button id="submit" type="submit">Estimate risk</button></form>
+      <div id="result" aria-live="polite"></div>
+      <footer>Input values are sent to the prediction service for this request and are not stored by this application.</footer>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('#prediction-form');
+    const fields = document.querySelector('#fields');
+    const result = document.querySelector('#result');
+    const submit = document.querySelector('#submit');
+    async function loadSchema() {
+      const response = await fetch('/schema');
+      if (!response.ok) throw new Error('The input schema is unavailable.');
+      const schema = await response.json();
+      document.querySelector('#meta').textContent = `Feature set ${schema.version.toUpperCase()} · ${schema.features.length} required inputs`;
+      for (const feature of schema.features) {
+        const label = document.createElement('label');
+        label.textContent = feature.name;
+        const input = document.createElement('input');
+        input.name = feature.name;
+        input.type = feature.numeric ? 'number' : 'text';
+        if (feature.numeric) { input.step = 'any'; }
+        input.required = true;
+        input.autocomplete = 'off';
+        label.append(input); fields.append(label);
+      }
+    }
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); result.textContent = ''; result.className = ''; submit.disabled = true;
+      const features = {};
+      for (const input of fields.querySelectorAll('input')) features[input.name] = input.type === 'number' ? Number(input.value) : input.value;
+      try {
+        const response = await fetch('/predict', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({features}) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Prediction failed.');
+        result.className = 'success';
+        result.textContent = `Prediction: ${data.predicted_label} · Estimated Bad probability: ${(data.bad_probability * 100).toFixed(1)}% · Model: ${data.model_version}`;
+      } catch (error) { result.className = 'error'; result.textContent = error.message; }
+      finally { submit.disabled = false; }
+    });
+    loadSchema().catch(error => { document.querySelector('#meta').textContent = error.message; submit.disabled = true; });
+  </script>
+</body>
+</html>
