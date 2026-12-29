@@ -3,6 +3,10 @@ venv/
 .venv/
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .zen/
 *.py[cod]
 *.egg-info/
@@ -13,12 +17,16 @@ dist/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 .vscode/
 .idea/
 
 # Customer data, model outputs, and runtime logs
 data/raw/
+data/processed/
+data/interim/
 artifacts/
+models/
 mlruns/
 mlartifacts/
 mlflow.db
@@ -26,6 +34,11 @@ mlflow.db-*
 logs/
 catboost_info/
 notebooks/results/
+
+# Local deployment and container state
+.docker/
+*.pid
+*.log
 
 # Notebook-generated state
 .ipynb_checkpoints/
