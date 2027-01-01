@@ -1,0 +1,11 @@
+ .gitignore                                |   1 [32m+[m
+ config/local_settings.ini.example         |   2 [32m+[m
+ frontend/README.md                        |  44 [32m++++++[m
+ frontend/app.py                           |  46 [32m+++++++[m
+ implementation_plan.md                    |  42 [32m++++++[m
+ pyproject.toml                            |   3 [32m+[m[31m-[m
+ requirements.txt                          |   2 [32m+[m[31m-[m
+ scripts/register_notebook_preprocessor.py | 105 [32m+++++++++++++++[m
+ src/bad_debt_prediction/web/index.html    |   2 [32m+[m[31m-[m
+ src/bad_debt_prediction/web_app.py        | 216 [32m+++++++++++++++++++++++++++[m[31m---[m
+ 10 files changed, 445 insertions(+), 18 deletions(-)
