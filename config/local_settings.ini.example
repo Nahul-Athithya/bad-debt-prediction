@@ -1,0 +1,2 @@
+[database]
+url = mysql+pymysql://USERNAME:PASSWORD@localhost:3306/bad_debt

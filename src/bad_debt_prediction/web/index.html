@@ -48,7 +48,7 @@
       const response = await fetch('/schema');
       if (!response.ok) throw new Error('The input schema is unavailable.');
       const schema = await response.json();
-      document.querySelector('#meta').textContent = `Feature set ${schema.version.toUpperCase()} · ${schema.features.length} required inputs`;
+      document.querySelector('#meta').textContent = `MLflow model ${schema.registered_model}@${schema.model_alias}, version ${schema.model_version} ? ${schema.features.length} required inputs`;
       for (const feature of schema.features) {
         const label = document.createElement('label');
         label.textContent = feature.name;

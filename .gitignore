@@ -42,3 +42,4 @@ notebooks/results/
 
 # Notebook-generated state
 .ipynb_checkpoints/
+config/local_settings.ini
